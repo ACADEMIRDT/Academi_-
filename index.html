@@ -1,0 +1,696 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>آکادمی رایگان RDT</title>
+    <link href="https://cdn.jsdelivr.net/gh/rastikerdar/vazirmatn@v33.003/Vazirmatn-font-face.css" rel="stylesheet" type="text/css" />
+    
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Vazirmatn', Tahoma, sans-serif; }
+
+        body {
+            background: #0B132B;
+            color: #e0e7ff;
+            padding: 30px 15px 100px 15px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            min-height: 100vh;
+        }
+
+        /* ===== صفحه لودینگ ===== */
+        #loadingScreen {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: #0B132B;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            z-index: 9999;
+            transition: opacity 0.8s ease;
+        }
+
+        #loadingScreen.hide {
+            opacity: 0;
+            pointer-events: none;
+        }
+
+        .loading-logo {
+            font-size: 70px;
+            font-weight: 900;
+            color: #1A73E8;
+            text-shadow: 0 0 40px rgba(26, 115, 232, 0.5);
+            margin-bottom: 20px;
+            animation: pulse 1.5s infinite ease-in-out;
+        }
+
+        .loading-text {
+            font-size: 24px;
+            font-weight: bold;
+            color: #7ba9f5;
+            text-shadow: 0 0 20px rgba(26, 115, 232, 0.3);
+            margin-bottom: 15px;
+        }
+
+        .loading-spinner {
+            width: 40px;
+            height: 40px;
+            border: 4px solid rgba(255, 255, 255, 0.1);
+            border-top: 4px solid #1A73E8;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.1); }
+            100% { transform: scale(1); }
+        }
+
+        /* ===== افکت شیشه‌ای ===== */
+        .glass {
+            background: rgba(255, 255, 255, 0.06);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.6);
+        }
+
+        .header {
+            width: 100%;
+            max-width: 400px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 25px;
+            opacity: 0;
+            animation: fadeUp 0.8s ease forwards 10.5s;
+        }
+
+        @keyframes fadeUp {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .header h1 {
+            font-size: 22px;
+            color: #fff;
+            text-shadow: 0 0 15px rgba(26, 115, 232, 0.4);
+            background: linear-gradient(90deg, #fff, #1A73E8);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .course-list {
+            width: 100%;
+            max-width: 400px;
+            display: flex;
+            flex-direction: column;
+            gap: 18px;
+        }
+
+        .course-card {
+            background: rgba(255, 255, 255, 0.04);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: 18px;
+            overflow: hidden;
+            transition: all 0.3s ease;
+            cursor: pointer;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.4);
+        }
+
+        .course-card:hover {
+            transform: translateY(-5px);
+            border-color: rgba(26, 115, 232, 0.5);
+            box-shadow: 0 8px 35px rgba(26, 115, 232, 0.2);
+        }
+
+        .course-image {
+            width: 100%;
+            height: 180px;
+            background-color: #1c2541;
+            object-fit: cover;
+            display: block;
+            background-size: cover;
+            background-position: center;
+        }
+
+        .course-content {
+            padding: 16px 18px 18px 18px;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .course-title {
+            font-size: 15px;
+            font-weight: 700;
+            line-height: 1.6;
+            color: #ffffff;
+        }
+        
+        .course-subtitle {
+            font-size: 13px;
+            color: #b0b8d1;
+            font-weight: 400;
+            margin-top: 2px;
+        }
+
+        .course-price {
+            display: flex;
+            justify-content: flex-end;
+            font-size: 15px;
+            color: #b0b8d1;
+            margin-top: 4px;
+        }
+
+        .price-badge {
+            background: rgba(255, 255, 255, 0.08);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            color: #e0e7ff;
+            padding: 6px 16px;
+            border-radius: 30px;
+            font-weight: 600;
+            backdrop-filter: blur(4px);
+        }
+        .price-badge.free {
+            background: rgba(26, 115, 232, 0.2);
+            border-color: rgba(26, 115, 232, 0.3);
+            color: #7ba9f5;
+        }
+        .price-badge.soon {
+            background: rgba(255, 193, 7, 0.15);
+            border-color: rgba(255, 193, 7, 0.2);
+            color: #ffd966;
+        }
+
+        /* ===== صفحه فول اسکرین ===== */
+        #coursePage {
+            display: none;
+            position: fixed;
+            top: 0; left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(11, 19, 43, 0.95);
+            backdrop-filter: blur(12px);
+            z-index: 1000;
+            overflow-y: auto;
+            padding: 20px;
+        }
+
+        #coursePage.active {
+            display: block;
+        }
+
+        .course-page-header {
+            max-width: 400px;
+            margin: 0 auto 20px auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .course-page-header h2 {
+            font-size: 20px;
+            color: #fff;
+        }
+
+        .close-course-btn {
+            background: rgba(255,255,255,0.08);
+            border: 1px solid rgba(255,255,255,0.1);
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            font-size: 20px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #e0e7ff;
+            transition: 0.3s;
+        }
+        .close-course-btn:hover {
+            background: rgba(255,255,255,0.15);
+        }
+
+        .course-page-content {
+            max-width: 400px;
+            margin: 0 auto;
+        }
+
+        /* ===== قفل ===== */
+        .lock-container {
+            background: rgba(0,0,0,0.6);
+            backdrop-filter: blur(10px);
+            padding: 30px;
+            border-radius: 20px;
+            color: #e0e7ff;
+            text-align: center;
+            width: 100%;
+            margin-bottom: 20px;
+            border: 1px solid rgba(255,255,255,0.08);
+        }
+
+        .lock-container .lock-icon { font-size: 50px; }
+        .lock-container .instruction { color: #b0b8d1; margin: 15px 0; line-height: 1.8; }
+        
+        .join-btn {
+            background: rgba(26, 115, 232, 0.2);
+            color: #7ba9f5;
+            border: 1px solid rgba(26, 115, 232, 0.2);
+            padding: 12px 30px;
+            border-radius: 30px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            margin: 15px 0;
+            backdrop-filter: blur(4px);
+            transition: 0.3s;
+        }
+        .join-btn:hover {
+            background: rgba(26, 115, 232, 0.35);
+        }
+
+        .code-input {
+            width: 80%;
+            padding: 12px;
+            border-radius: 12px;
+            border: 1px solid rgba(255,255,255,0.15);
+            font-size: 18px;
+            text-align: center;
+            background: rgba(0,0,0,0.4);
+            color: #fff;
+            outline: none;
+            direction: ltr;
+            margin: 10px 0;
+        }
+        .code-input:focus {
+            border-color: #1A73E8;
+            box-shadow: 0 0 15px rgba(26, 115, 232, 0.2);
+        }
+
+        .unlock-btn {
+            background: rgba(26, 115, 232, 0.2);
+            color: #7ba9f5;
+            border: 1px solid rgba(26, 115, 232, 0.2);
+            padding: 12px 40px;
+            border-radius: 30px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            backdrop-filter: blur(4px);
+            transition: 0.3s;
+        }
+        .unlock-btn:hover {
+            background: rgba(26, 115, 232, 0.35);
+        }
+
+        .error-msg { color: #ff6b6b; margin-top: 10px; display: none; }
+
+        .video-box { margin-bottom: 20px; }
+        .video-box h4 { margin-bottom: 5px; font-weight: normal; color: #b0b8d1; }
+        video { width: 100%; border-radius: 12px; border: 1px solid rgba(255,255,255,0.08); }
+        .desc { margin: 20px 0; color: #b0b8d1; line-height: 1.8; }
+        .free-badge { color: #7ba9f5; font-weight: bold; }
+
+        .coming-soon-box {
+            background: rgba(255,255,255,0.04);
+            backdrop-filter: blur(4px);
+            padding: 40px 20px;
+            border-radius: 20px;
+            text-align: center;
+            margin: 20px 0;
+            border: 1px solid rgba(255,255,255,0.05);
+        }
+        .coming-soon-box h3 { color: #b0b8d1; font-size: 24px; margin-bottom: 10px; }
+        .coming-soon-box p { color: #888; }
+
+        .soon-image {
+            width: 100%;
+            height: 180px;
+            background: #1c2541;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+            font-weight: bold;
+            color: #666;
+            border-bottom: 1px solid rgba(255,255,255,0.05);
+        }
+
+        .text-content {
+            background: rgba(255,255,255,0.04);
+            backdrop-filter: blur(4px);
+            padding: 20px;
+            border-radius: 16px;
+            border: 1px solid rgba(255,255,255,0.05);
+            margin-top: 15px;
+        }
+
+        .text-content h3 {
+            color: #7ba9f5;
+            margin: 20px 0 10px 0;
+        }
+
+        .text-content p {
+            line-height: 1.8;
+            margin-bottom: 12px;
+            color: #b0b8d1;
+        }
+
+        .text-content button {
+            background: rgba(26, 115, 232, 0.15);
+            border: 1px solid rgba(26, 115, 232, 0.2);
+            color: #7ba9f5;
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-size: 14px;
+            cursor: pointer;
+            backdrop-filter: blur(4px);
+            transition: 0.3s;
+        }
+        .text-content button:hover {
+            background: rgba(26, 115, 232, 0.3);
+        }
+    </style>
+</head>
+<body>
+
+    <!-- ===== صفحه لودینگ ===== -->
+    <div id="loadingScreen">
+        <div class="loading-logo">𝐑𝐃𝐓</div>
+        <div class="loading-text">آکادمی رایگان</div>
+        <div class="loading-spinner"></div>
+    </div>
+
+    <div class="header">
+        <h1>🎮 آکادمی 𝐑𝐃𝐓</h1>
+    </div>
+
+    <div class="course-list">
+
+        <!-- دوره نصب گودوت -->
+        <div class="course-card" onclick="openTextCourse()">
+            <div class="course-image" style="background-image: url('https://raw.githubusercontent.com/editor3Dir/Ggggf/main/file_00000000f8a881f5a039bc820d443b38.png');"></div>
+            <div class="course-content">
+                <div class="course-title">نصب گودوت (Godot)</div>
+                <div class="course-subtitle">راهنمای نصب روی موبایل و کامپیوتر</div>
+                <div class="course-price">
+                    <span class="price-badge free">رایگان</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- دوره 1 -->
+        <div class="course-card" onclick="openCoursePage('rdt_unlocked_1', '#MAFRZH$', 'آشنایی با محیط گودوت (Godot)')">
+            <div class="course-image" style="background-image: url('https://raw.githubusercontent.com/editor3Dir/Ggggf/main/InShot_20260724_160645495.jpg');"></div>
+            <div class="course-content">
+                <div class="course-title">آشنایی با محیط گودوت (Godot)</div>
+                <div class="course-subtitle">شامل سه ویدیو</div>
+                <div class="course-price">
+                    <span class="price-badge free">رایگان</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- دوره جدید (پلتفرمر) با شرط عضویت -->
+        <div class="course-card" onclick="openCoursePage('rdt_unlocked_2d_adv', '', 'ساخت بازی پلتفرمر دو بعدی (2D platformer)')">
+            <div class="course-image" style="background-image: url('https://raw.githubusercontent.com/ACADEMIRDT/Academi-/main/InShot_1785651518233.png');"></div>
+            <div class="course-content">
+                <div class="course-title">ساخت بازی پلتفرمر دو بعدی (2D platformer)</div>
+                <div class="course-subtitle">پلتفرمر پیشرفته دو بعدی با گودوت</div>
+                <div class="course-price">
+                    <span class="price-badge free">رایگان</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- دوره 2 (قدیمی) -->
+        <div class="course-card" onclick="openComingSoon()">
+            <div class="soon-image">به زودی</div>
+            <div class="course-content">
+                <div class="course-title">ساخت بازی ماجراجویی ۲ بعدی (2D Adventure)</div>
+                <div class="course-subtitle">به زودی...</div>
+                <div class="course-price">
+                    <span class="price-badge soon">به زودی</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- دوره 3 -->
+        <div class="course-card" onclick="openComingSoon()">
+            <div class="soon-image">به زودی</div>
+            <div class="course-content">
+                <div class="course-title">ساخت بازی پلتفرمر ۲ بعدی (2D Platformer)</div>
+                <div class="course-subtitle">به زودی...</div>
+                <div class="course-price">
+                    <span class="price-badge soon">به زودی</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- دوره 4 -->
+        <div class="course-card" onclick="openComingSoon()">
+            <div class="soon-image">به زودی</div>
+            <div class="course-content">
+                <div class="course-title">ساخت بازی شوتر اول شخص (FPS Shooter)</div>
+                <div class="course-subtitle">به زودی...</div>
+                <div class="course-price">
+                    <span class="price-badge soon">به زودی</span>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- ===== صفحه فول اسکرین ===== -->
+    <div id="coursePage">
+        <div class="course-page-header">
+            <h2 id="coursePageTitle">🎮 عنوان دوره</h2>
+            <button class="close-course-btn" onclick="closeCoursePage()">✕</button>
+        </div>
+        
+        <div class="course-page-content" id="coursePageContent"></div>
+    </div>
+
+    <script>
+        // ===== تایمر لودینگ =====
+        setTimeout(() => {
+            document.getElementById('loadingScreen').classList.add('hide');
+        }, 10000);
+
+        let currentKey = '';
+        let currentCode = '';
+
+        function openCoursePage(key, code, title) {
+            currentKey = key;
+            currentCode = code;
+
+            const page = document.getElementById('coursePage');
+            const titleEl = document.getElementById('coursePageTitle');
+            const content = document.getElementById('coursePageContent');
+
+            titleEl.textContent = `🎮 ${title}`;
+            page.classList.add('active');
+
+            // == تغییر اصلی: اگر دوره پلتفرمر بود، مستقیم محتوا رو نشون بده ==
+            if (key === 'rdt_unlocked_2d_adv') {
+                content.innerHTML = getCourseContent(key, title);
+                return;
+            }
+
+            // برای بقیه دوره‌ها، سیستم قفل عادی کار می‌کنه
+            const isUnlocked = localStorage.getItem(currentKey);
+            let html = '';
+
+            if (isUnlocked === 'true') {
+                html = getCourseContent(key, title);
+            } else {
+                html = getLockContent();
+            }
+
+            content.innerHTML = html;
+        }
+
+        function openTextCourse() {
+            const page = document.getElementById('coursePage');
+            const titleEl = document.getElementById('coursePageTitle');
+            const content = document.getElementById('coursePageContent');
+
+            titleEl.textContent = `🎮 نصب گودوت (راهنمای کامل)`;
+            page.classList.add('active');
+
+            content.innerHTML = `
+                <div class="text-content">
+                    <h2 style="color:#7ba9f5;">📲 نصب روی موبایل (اندروید)</h2>
+                    <p>
+                        برای نصب گودوت روی گوشی اندروید، می‌تونی از فروشگاه معتبر <strong>مایکت</strong> دانلود کنی.
+                        این نسخه بهت اجازه میده پروژه‌هات رو مستقیم روی گوشی اجرا کنی.
+                    </p>
+                    <p>
+                        <strong>📥 لینک دانلود از مایکت:</strong><br>
+                        <button onclick="window.open('https://myket.ir/app/org.godotengine.editor.v4', '_blank');">
+                            📲 دانلود گودوت از مایکت
+                        </button>
+                    </p>
+                    <p style="font-size:13px; color:#6c7a9a;">
+                        (اگر لینک رو باز کرد و ارور داد، مطمئن شو اپلیکیشن مایکت روی گوشیت نصب هست.)
+                    </p>
+
+                    <hr style="border: 1px solid rgba(255,255,255,0.08); margin: 30px 0;">
+
+                    <h2 style="color:#7ba9f5;">💻 نصب روی کامپیوتر (ویندوز، مک، لینوکس)</h2>
+                    <p>
+                        برای نصب نسخه کامل گودوت روی کامپیوتر، به سایت رسمی گودوت برو و نسخه مناسب سیستمت رو دانلود کن.
+                        این نسخه تمام امکانات پیشرفته مثل ویرایشگر کامل و دیباگر رو داره.
+                    </p>
+                    <p>
+                        <strong>🌐 لینک دانلود رسمی (ویندوز):</strong><br>
+                        <button onclick="window.open('https://godotengine.org/download/windows', '_blank');">
+                            💻 دانلود گودوت برای ویندوز
+                        </button>
+                    </p>
+                    <p>
+                        <strong>📌 مراحل نصب:</strong>
+                    </p>
+                    <ul>
+                        <li>وارد سایت بشو و نسخه‌ی مناسب سیستم‌عاملت رو انتخاب کن.</li>
+                        <li>فایل دانلود شده رو اجرا کن و مراحل نصب رو طی کن.</li>
+                        <li>پس از نصب، گودوت رو باز کن و اولین پروژه‌ت رو بساز!</li>
+                    </ul>
+                    <p style="margin-top: 15px; color: #7ba9f5; font-weight: bold;">
+                        ✅ این راهنما کاملاً رایگان و مال خودته!
+                    </p>
+                </div>
+            `;
+        }
+
+        function openComingSoon() {
+            const page = document.getElementById('coursePage');
+            const titleEl = document.getElementById('coursePageTitle');
+            const content = document.getElementById('coursePageContent');
+
+            titleEl.textContent = `🎮 در حال ساخت`;
+            page.classList.add('active');
+
+            content.innerHTML = `
+                                <div class="coming-soon-box">
+                    <h3>🚧 این دوره در حال ساخت است!</h3>
+                    <p>به زودی محتوای این دوره منتشر خواهد شد.<br>صبر کن تا آماده بشه! 😊</p>
+                </div>
+            `;
+        }
+
+        function closeCoursePage() {
+            document.getElementById('coursePage').classList.remove('active');
+            const videos = document.querySelectorAll('#coursePageContent video');
+            videos.forEach(v => v.pause());
+        }
+
+        function getLockContent() {
+            return `
+                <div class="lock-container">
+                    <div class="lock-icon">🔒</div>
+                    <h3>برای دیدن این دوره باید عضو کانال باشی!</h3>
+                    <p class="instruction">
+                        ۱. روی دکمه زیر کلیک کن و به کانال روبیکا بپیوند.<br>
+                        ۲. کد مخفی مخصوص این دوره رو از کانال پیدا کن.<br>
+                        ۳. کد رو اینجا وارد کن.
+                    </p>
+                    <button class="join-btn" onclick="window.open('https://rubika.ir/joinc/FDDJEAGC0SPWEJJJQGJZWDWARXKXDTHX', '_blank')">➕ عضویت در کانال روبیکا</button>
+                    <input type="text" class="code-input" id="secretCodeInput" placeholder="کد مخفی را وارد کنید...">
+                    <button class="unlock-btn" onclick="verifyCode()">🔓 باز کردن قفل</button>
+                    <div class="error-msg" id="errorMsg">❌ کد اشتباه است! حتماً از کانال چک کن.</div>
+                </div>
+            `;
+        }
+
+        function getCourseContent(key, title) {
+            let videosHTML = '';
+            if (key === 'rdt_unlocked_1') {
+                videosHTML = `
+                    <div class="video-box">
+                        <h4>📹 قسمت ۱: مقدمات</h4>
+                        <video controlsList="nodownload" controls oncontextmenu="return false;">
+                            <source src="https://raw.githubusercontent.com/editor3Dir/Ggggf/main/%D8%A2%D8%B4%D9%86%D8%A7%DB%8C%DB%8C%20%D8%A8%D8%A7%20%D9%85%D9%88%D8%AA%D9%88%D8%B1%20Godot_%20%D8%A7%D9%88%D9%84%DB%8C%D9%86%20%D9%82%D8%AF%D9%85%D9%87%D8%A7%20-%20%D9%82%D8%B3%D9%85%D8%AA%20%D8%A7%D9%88%D9%84.mp4" type="video/mp4">
+                        </video>
+                    </div>
+                    <div class="video-box">
+                        <h4>📹 قسمت ۲: ورود به محیط</h4>
+                        <video controlsList="nodownload" controls oncontextmenu="return false;">
+                            <source src="https://raw.githubusercontent.com/editor3Dir/Ggggf/main/%D8%A2%D8%B4%D9%86%D8%A7%DB%8C%DB%8C%20%D8%A8%D8%A7%20%D9%85%D9%88%D8%AA%D9%88%D8%B1%20Godot_%20%D9%88%D8%B1%D8%AF%20%D8%A8%D9%87%20%D9%85%D8%AD%DB%8C%D8%B7%20%D8%A7%D9%86%D8%AC%DB%8C%D9%86-%20%D9%82%D8%B3%D9%85%D8%AA%20%D8%AF%D9%88%D9%85.mp4" type="video/mp4">
+                        </video>
+                    </div>
+                    <div class="video-box">
+                        <h4>📹 قسمت ۳: دو بعدی و سه بعدی</h4>
+                        <video controlsList="nodownload" controls oncontextmenu="return false;">
+                            <source src="https://raw.githubusercontent.com/editor3Dir/Ggggf/main/%D8%A2%D8%B4%D9%86%D8%A7%DB%8C%DB%8C%20%D8%A8%D8%A7%20%D9%85%D9%88%D8%AA%D9%88%D8%B1%20Godot_%20%D9%85%D8%AD%DB%8C%D8%B7%20%D8%AF%D9%88%D8%A8%D8%B9%D8%AF%DB%8C%20%D9%88%20%D8%B3%D9%87%D8%A8%D8%B9%D8%AF%DB%8C-%20%D9%82%D8%B3%D9%85%D8%AA%20%D8%B3%D9%88%D9%85.mp4" type="video/mp4">
+                        </video>
+                    </div>
+                    <p class="desc">آشنایی با محیط گودوت | منبع: کانال سوپرنوا در یوتیوب</p>
+                    <p class="free-badge">✅ این دوره کاملاً رایگان و مال خودته!</p>
+                `;
+            } else if (key === 'rdt_unlocked_2d_adv') {
+                videosHTML = `
+                    <div style="text-align:center; padding: 20px; background: rgba(255, 255, 255, 0.05); border-radius: 16px; border: 1px solid rgba(255, 255, 255, 0.05); margin-bottom: 20px;">
+                        <h3 style="color: #ffd966; margin-bottom: 10px;">🚧 این دوره در حال آماده‌سازی است</h3>
+                        <p style="color: #b0b8d1; line-height: 1.8;">
+                            برای گرفتن این دوره به مالک پیام بدید.<br>
+                            نگران نباش، دوره کاملاً رایگان هست! فقط یه شرط داره.
+                        </p>
+                        <button style="margin-top: 15px; background: rgba(26, 115, 232, 0.2); border: 1px solid rgba(26, 115, 232, 0.2); color: #7ba9f5; padding: 8px 20px; border-radius: 20px; font-size: 14px; cursor: pointer; backdrop-filter: blur(4px);" onclick="document.getElementById('conditionBox').style.display = 'block';">
+                            📜 خواندن شرط
+                        </button>
+                        <div id="conditionBox" style="display: none; margin-top: 20px; text-align: right; background: rgba(0, 0, 0, 0.3); padding: 20px; border-radius: 12px; border: 1px solid rgba(255, 255, 255, 0.05);">
+                            <p style="color: #ffd966; font-weight: bold; text-align: center;">⚠️ مهم! ⚠️</p>
+                            <ul style="color: #b0b8d1; line-height: 2; padding-right: 20px;">
+                                <li>⚠️ 1. از هر عضوی که می‌آرید، مدرک بدید به مالک.</li>
+                                <li>⚠️ 2. قبل انجام این کار حتماً با مالک هماهنگ کنید.</li>
+                                <li>⚠️ 3. عضو‌هایی که می‌آرید لف ندن 🙏</li>
+                            </ul>
+                            <div style="margin-top: 20px; text-align: center;">
+                                <button style="background: rgba(40, 167, 69, 0.2); border: 1px solid rgba(40, 167, 69, 0.2); color: #7cf07c; padding: 8px 25px; border-radius: 20px; font-size: 14px; cursor: pointer; backdrop-filter: blur(4px);" onclick="window.open('https://rubika.ir/joinc/FEAFAEIJ0DKQPZVCITBGPILPGQHBPHOU', '_blank');">
+                                    ✉️ پیام دادن به مالک
+                                </button>
+                            </div>
+                            <p style="margin-top: 15px; color: #7ba9f5; text-align: center; font-size: 13px;">✅ این دوره کاملاً رایگان و مال خودته!</p>
+                        </div>
+                    </div>
+                    <p class="desc">توضیحات این دوره</p>
+                    <p class="free-badge">✅ این دوره کاملاً رایگان و مال خودته!</p>
+                `;
+            } else {
+                videosHTML = `<p class="desc">توضیحات این دوره به زودی اضافه میشه...</p>`;
+            }
+            return videosHTML;
+        }
+
+        function verifyCode() {
+            const inputCode = document.getElementById('secretCodeInput').value.trim();
+            const errMsg = document.getElementById('errorMsg');
+            if (inputCode === currentCode) {
+                localStorage.setItem(currentKey, 'true');
+                errMsg.style.display = 'none';
+                openCoursePage(currentKey, currentCode, document.getElementById('coursePageTitle').textContent.replace('🎮 ', ''));
+            } else {
+                errMsg.style.display = 'block';
+                document.getElementById('secretCodeInput').value = '';
+                document.getElementById('secretCodeInput').focus();
+            }
+        }
+    </script>
+
+</body>
+</html>
